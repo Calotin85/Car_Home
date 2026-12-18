@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080b">
+  <title>차량 런처</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #06080b;
+      color: #e2e8f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      background: #06080b;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .dashboard {
+      display: flex;
+      align-items: stretch;
+      gap: clamp(12px, 2vw, 28px);
+    }
+
+    .launcher-panel {
+      display: flex;
+      width: clamp(240px, 35%, 430px);
+      min-width: 0;
+      flex: 0 0 clamp(240px, 35%, 430px);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .launcher-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 30px;
+      padding: 0 4px;
+    }
+
+    .launcher-heading h1 {
+      margin: 0;
+      color: #94a3b8;
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+    }
+
+    .launcher-heading span {
+      color: #7c8b9e;
+      font-size: .78rem;
+      letter-spacing: .1em;
+    }
+
+    .clock {
+      color: #e2e8f0;
+      font-size: clamp(3.75rem, min(8vw, 20dvh), 8rem);
+      line-height: 1;
+      font-weight: 750;
+      letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date {
+      margin-top: 8px;
+      color: #94a3b8;
+      font-size: clamp(.95rem, min(1.5vw, 3dvh), 1.2rem);
+      font-weight: 500;
+    }
+
+    .weather-current {
+      display: inline-flex;
+      max-width: 100%;
+      align-items: center;
+      gap: clamp(12px, 1.8vw, 20px);
+      min-height: 56px;
+      padding: 4px 12px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .weather-current:hover { background: #121821; }
+    .weather-current:active { opacity: .82; background: #121821; }
+    .weather-icon { font-size: clamp(2rem, min(3.5vw, 7dvh), 3rem); line-height: 1; }
+
+    .weather-copy {
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto auto;
+      align-items: center;
+      column-gap: 14px;
+      row-gap: 2px;
+      min-width: 0;
+    }
+
+    .weather-place {
+      grid-column: 2;
+      grid-row: 1;
+      color: #fbbf24;
+      font-size: clamp(.85rem, 1.15vw, 1rem);
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .weather-reading {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      color: #e2e8f0;
+      font-size: clamp(1.75rem, min(3.6vw, 7.2dvh), 2.85rem);
+      font-weight: 750;
+      line-height: 1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-description {
+      grid-column: 2;
+      grid-row: 2;
+      color: #cbd5e1;
+      font-size: clamp(.92rem, 1.25vw, 1.08rem);
+      white-space: nowrap;
+    }
+
+    .weather-location {
+      grid-column: 2;
+      grid-row: 3;
+      min-width: 0;
+      color: #7c8b9e;
+      font-size: .72rem;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .info-panel {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      flex: 1 1 auto;
+      align-items: center;
+      align-content: center;
+      grid-template-rows: auto auto auto;
+      gap: 4px;
+      padding: 0 clamp(12px, 1.3vw, 20px);
+      overflow: hidden;
+      border: 1px solid #1f2733;
+      border-radius: 26px;
+      background: linear-gradient(165deg, #0f1318 0%, #090c10 100%);
+      text-align: center;
+    }
+
+    .info-panel::before {
+      position: absolute;
+      top: 0;
+      left: 16%;
+      width: 68%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #f59e0b40, transparent);
+      content: "";
+    }
+
+    .clock-block {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .weather-section {
+      display: grid;
+      width: 100%;
+      justify-items: center;
+      gap: 6px;
+    }
+
+    .weather-chips {
+      display: grid;
+      width: min(100%, 640px);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .weather-chip {
+      display: flex;
+      min-height: 34px;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 6px;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .weather-chip[hidden] { display: none; }
+    .chip-label { color: #aab6c5; font-size: .82rem; }
+    .chip-value { font-size: .98rem; font-weight: 750; }
+
+    .hourly-section {
+      display: grid;
+      width: min(100%, 640px);
+      min-height: 0;
+      align-content: start;
+      justify-items: center;
+      justify-self: center;
+      gap: 5px;
+    }
+
+    .hourly-heading {
+      color: #aab6c5;
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+
+    .hourly-forecast {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 1vw, 14px);
+    }
+
+    .hourly-item {
+      display: grid;
+      min-height: 54px;
+      align-content: center;
+      justify-items: center;
+      gap: 5px;
+    }
+
+    .hourly-time { color: #aab6c5; font-size: .95rem; font-weight: 650; }
+    .hourly-icon { font-size: 1.5rem; line-height: 1; }
+    .hourly-temperature { color: #e2e8f0; font-size: 1.08rem; font-weight: 750; }
+    .hourly-empty { grid-column: 1 / -1; color: #aab6c5; font-size: .95rem; }
+
+    .weather-attribution {
+      display: block;
+      color: #7c8b9e;
+      font-size: .74rem;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .weather-attribution[hidden] { display: none; }
+    .weather-attribution a { color: inherit; }
+    .weather-attribution a:hover { color: #cbd5e1; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 48px;
+      padding: 8px 10px;
+      border: 1px solid #1f2733;
+      border-radius: 12px;
+      background: #0f1318;
+      color: #cbd5e1;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+
+    .option span {
+      min-width: 0;
+      font-size: .83rem;
+      line-height: 1.25;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .option input {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      margin: 0;
+      accent-color: #f59e0b;
+    }
+
+    .action, .save-button {
+      min-height: 48px;
+      padding: 0 10px;
+      border: 1px solid #2b3544;
+      border-radius: 12px;
+      background: #141a22;
+      color: #e2e8f0;
+      font-size: .9rem;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .action:active, .save-button:active, .bookmark:active { transform: scale(.985); }
+    .action.primary, .save-button { border-color: #15803d; background: #14532d; color: #dcfce7; }
+    .action[aria-pressed="true"] { border-color: #d97706; background: #451a03; color: #fde68a; }
+
+    .status {
+      min-height: 0;
+      margin: 0;
+      color: #fbbf24;
+      font-size: .88rem;
+    }
+
+    .status:empty { display: none; }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bookmark-wrap { position: relative; min-width: 0; }
+
+    .bookmark {
+      display: flex;
+      width: 100%;
+      min-height: 82px;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      padding: 10px 16px;
+      border: 1px solid #1f2733;
+      border-radius: 16px;
+      background: #0f1318;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .bookmark:hover { border-color: #2c3747; background: #131921; }
+    .bookmark:active { background: #19212c; }
+
+    .bookmark:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .bookmark-icon {
+      display: grid;
+      width: 50px;
+      height: 50px;
+      flex: 0 0 50px;
+      place-items: center;
+      border-radius: 14px;
+      background: #171e27;
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+
+    .bookmark-name { color: #e2e8f0; font-size: 1.06rem; font-weight: 700; }
+
+    .bookmark-tag {
+      margin-left: auto;
+      padding: 3px 8px;
+      border: 1px solid #92400e88;
+      border-radius: 999px;
+      background: #451a0355;
+      color: #fbbf24;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+
+    .delete {
+      display: none;
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      right: 10px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #ef4444;
+      border-radius: 50%;
+      background: #3b1215;
+      color: #fecaca;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    .editing .delete:not([hidden]) { display: block; }
+
+    dialog {
+      width: min(440px, calc(100vw - 32px));
+      padding: 22px;
+      border: 1px solid #2b3544;
+      border-radius: 18px;
+      background: #0f1318;
+      color: #e2e8f0;
+      box-shadow: 0 20px 60px #000c;
+    }
+
+    dialog::backdrop { background: #000b; }
+    dialog h2 { margin: 0 0 18px; font-size: 1.35rem; }
+    .field { display: grid; gap: 8px; margin: 14px 0; color: #cbd5e1; }
+
+    .field input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #2b3544;
+      border-radius: 10px;
+      background: #06080b;
+      color: #e2e8f0;
+      user-select: text;
+    }
+
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    body.clock-fullscreen .app {
+      display: grid;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 0;
+      place-items: center;
+    }
+
+    body.clock-fullscreen .dashboard {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      gap: 0;
+    }
+
+    body.clock-fullscreen .launcher-panel,
+    body.clock-fullscreen .status {
+      display: none;
+    }
+
+    body.clock-fullscreen .info-panel {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      grid-template-rows: auto auto auto;
+      align-content: center;
+      gap: clamp(10px, 2dvh, 18px);
+      padding: clamp(12px, 2.5dvh, 28px) clamp(16px, 4vw, 64px);
+      align-items: stretch;
+      border: 0;
+      border-radius: 0;
+      background: #06080b;
+    }
+
+    body.clock-fullscreen .info-panel::before { display: none; }
+
+    body.clock-fullscreen .clock-block {
+      grid-area: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.clock-fullscreen .weather-section {
+      grid-area: auto;
+      width: min(100%, 1400px);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      justify-self: center;
+      align-items: center;
+      padding: clamp(10px, 1.4vw, 20px);
+    }
+
+    body.clock-fullscreen .weather-chips { width: 100%; }
+
+    body.clock-fullscreen .hourly-section {
+      grid-area: auto;
+      width: min(100%, 1400px);
+      justify-self: center;
+    }
+
+    body.clock-fullscreen .clock {
+      font-size: clamp(4rem, min(15vw, 23dvh), 13rem);
+      cursor: pointer;
+    }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+      .app {
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        padding: 8px 12px;
+      }
+
+      .dashboard {
+        height: 100%;
+        min-height: 0;
+        gap: 12px;
+      }
+
+      .launcher-panel { gap: 8px; }
+      .launcher-heading { min-height: 24px; }
+      .controls { gap: 6px; }
+      .option, .action, .save-button { min-height: 42px; }
+      .option { padding: 6px 8px; }
+      .option span { font-size: .78rem; }
+      .action, .save-button { padding: 0 8px; font-size: .82rem; }
+      .grid {
+        flex: 1;
+        grid-auto-rows: minmax(56px, 1fr);
+        gap: 6px;
+      }
+      .bookmark-wrap, .bookmark { height: 100%; }
+      .bookmark { min-height: 56px; padding: 6px 10px; gap: 10px; }
+      .bookmark-icon { width: 40px; height: 40px; flex-basis: 40px; font-size: 1.4rem; }
+      .bookmark-name { font-size: .95rem; }
+      .status { font-size: .76rem; }
+
+      .info-panel { gap: 8px; padding: 12px 16px; }
+      .clock { font-size: clamp(3.75rem, min(8vw, 20dvh), 8rem); }
+      .date { margin-top: 6px; font-size: clamp(.85rem, 1.4vw, 1rem); }
+      .weather-section { gap: 6px; }
+      .weather-current { min-height: 52px; padding: 6px 8px; gap: 10px; }
+      .weather-icon { font-size: 1.8rem; }
+      .weather-copy { column-gap: 8px; }
+      .weather-reading { font-size: 1.8rem; }
+      .weather-place { font-size: .8rem; }
+      .weather-description { font-size: .82rem; }
+      .weather-chips { gap: 5px; }
+      .weather-chip { min-height: 32px; }
+      .chip-label { font-size: .7rem; }
+      .chip-value { font-size: .84rem; }
+      .hourly-section { gap: 5px; }
+      .hourly-heading { font-size: .8rem; }
+      .hourly-forecast { gap: 5px; }
+      .hourly-item { min-height: 54px; gap: 2px; }
+      .hourly-time { font-size: .8rem; }
+      .hourly-icon { font-size: 1.2rem; }
+      .hourly-temperature { font-size: .95rem; }
+      .weather-attribution { font-size: .64rem; }
+    }
+
+    @media (max-width: 850px) and (orientation: portrait), (max-width: 520px) and (orientation: landscape) {
+      .app {
+        padding-right: max(14px, env(safe-area-inset-right));
+        padding-left: max(14px, env(safe-area-inset-left));
+      }
+      .dashboard { min-height: auto; flex-direction: column-reverse; gap: 16px; }
+      .launcher-panel { width: 100%; min-width: 0; flex-basis: auto; }
+      .info-panel { min-height: 260px; padding: 24px 16px; }
+      .weather-current { padding: 10px 16px; }
+      .hourly-forecast { gap: 6px; }
+      .hourly-item { min-height: 72px; }
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.clock-fullscreen .dashboard { min-height: 100vh; min-height: 100dvh; }
+      body.clock-fullscreen .info-panel { min-height: 100vh; min-height: 100dvh; }
+    }
+
+    @media (max-width: 480px) and (orientation: portrait) {
+      .controls { grid-template-columns: 1fr; }
+      .action { width: 100%; }
+      .weather-current { padding: 10px 14px; }
+      .weather-copy { grid-template-columns: 1fr; row-gap: 3px; }
+      .weather-place { grid-column: 1; grid-row: 1; }
+      .weather-reading { grid-column: 1; grid-row: 2; }
+      .weather-description { grid-column: 1; grid-row: 3; white-space: normal; }
+      .weather-location { grid-column: 1; grid-row: 4; }
+      .bookmark { min-height: 76px; padding: 10px 14px; }
+      .bookmark-icon { width: 46px; height: 46px; flex-basis: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="dashboard">
+      <section class="launcher-panel" aria-label="바로가기와 설정">
+        <div class="launcher-heading">
+          <h1>바로가기</h1>
+          <span>NIGHT CLUSTER</span>
+        </div>
+        <div class="controls">
+          <label class="option">
+            <span>시계·날씨 전체화면</span>
+            <input id="fullscreen-option" type="checkbox">
+          </label>
+          <label class="option">
+            <span>새 탭으로 열기</span>
+            <input id="newtab-option" type="checkbox" checked>
+          </label>
+          <button class="action" id="edit-button" type="button" aria-pressed="false">편집</button>
+          <button class="action primary" id="add-button" type="button">＋ 북마크 추가</button>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <section class="grid" id="bookmark-grid" aria-label="북마크"></section>
+      </section>
+
+      <section class="info-panel" aria-label="시계와 날씨">
+        <div class="clock-block">
+          <div class="clock-info">
+            <div class="clock" id="clock">--:--</div>
+            <div class="date" id="date"></div>
+          </div>
+        </div>
+        <section class="weather-section" aria-label="현재 날씨와 오늘의 정보">
+          <button class="weather-current" id="weather-button" type="button" aria-label="우리집 날씨 새로고침" title="눌러서 우리집 날씨 새로고침">
+            <span class="weather-icon" id="weather-icon" aria-hidden="true">📍</span>
+            <span class="weather-copy">
+              <span class="weather-place" id="weather-place">우리집</span>
+              <span class="weather-reading" id="weather-reading">날씨 확인 중</span>
+              <span class="weather-description" id="weather-description">날씨 정보 조회 중</span>
+              <span class="weather-location" id="weather-location">연결 위치 확인 중</span>
+            </span>
+          </button>
+          <div class="weather-chips" aria-label="오늘의 날씨 정보">
+            <div class="weather-chip">
+              <span class="chip-label">최고 / 최저</span>
+              <strong class="chip-value" id="today-range">--° / --°</strong>
+            </div>
+            <div class="weather-chip" id="precipitation-chip" hidden>
+              <span class="chip-label">강수 확률</span>
+              <strong class="chip-value" id="precipitation-value">--%</strong>
+            </div>
+            <div class="weather-chip" id="air-quality-chip" hidden>
+              <span class="chip-label">미세먼지</span>
+              <strong class="chip-value" id="air-quality-value"></strong>
+            </div>
+          </div>
+        </section>
+        <section class="hourly-section" aria-label="앞으로의 시간별 예보">
+          <div class="hourly-heading">시간대별 예보</div>
+          <div class="hourly-forecast" id="hourly-forecast"></div>
+          <div class="weather-attribution" id="weather-attribution">
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">지도 자료 © OpenStreetMap</a>
+            · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">날씨 자료 Open-Meteo</a>
+            · <a href="https://ipapi.co/" target="_blank" rel="noopener noreferrer">연결 위치 ipapi</a>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="bookmark-dialog">
+    <form id="bookmark-form">
+      <h2>북마크 추가</h2>
+      <label class="field">이름
+        <input id="bookmark-name" name="name" type="text" maxlength="60" required autocomplete="off">
+      </label>
+      <label class="field">URL
+        <input id="bookmark-url" name="url" type="text" inputmode="url" maxlength="2048" required autocomplete="url" placeholder="https://example.com">
+      </label>
+      <label class="field">아이콘 (이모지)
+        <input id="bookmark-icon" name="icon" type="text" maxlength="8" value="🔗" autocomplete="off">
+      </label>
+      <div class="modal-actions">
+        <button class="action" id="cancel-button" type="button">취소</button>
+        <button class="save-button" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const BOOKMARKS_KEY = "car_launcher_bookmarks_v1";
+      const NEWTAB_KEY = "car_launcher_newtab_opt_v1";
+      const HOME_LABEL = "우리집";
+      const DEFAULT_LOCATION = Object.freeze({
+        latitude: 37.4895461,
+        longitude: 126.6881804,
+        label: "인천시 서해구 가좌4동"
+      });
+      const defaults = [
+        { name: "유튜브", url: "https://www.youtube.com", icon: "📺" },
+        { name: "유튜브 뮤직", url: "https://music.youtube.com", icon: "🎵" },
+        { name: "라디오", url: "https://radio.bsod.kr/", icon: "📻" }
+      ];
+
+      const grid = document.getElementById("bookmark-grid");
+      const status = document.getElementById("status");
+      const dialog = document.getElementById("bookmark-dialog");
+      const form = document.getElementById("bookmark-form");
+      const fullscreenOption = document.getElementById("fullscreen-option");
+      const newtabOption = document.getElementById("newtab-option");
+      const weatherButton = document.getElementById("weather-button");
+      const hourlyForecast = document.getElementById("hourly-forecast");
+      let bookmarks = readBookmarks();
+      let editing = false;
+
+      function showStatus(message) {
+        status.textContent = message;
+      }
+
+      function readBookmarks() {
+        const saved = localStorage.getItem(BOOKMARKS_KEY);
+        if (saved === null) return defaults.slice();
+
+        let parsed;
+        try {
+          parsed = JSON.parse(saved);
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          console.error("저장된 북마크 데이터가 올바른 JSON이 아닙니다.", error);
+          showStatus("저장된 북마크를 읽지 못했습니다. 기본 북마크로 시작합니다.");
+          return defaults.slice();
+        }
+
+        if (!Array.isArray(parsed)) {
+          showStatus("저장된 북마크 형식이 올바르지 않습니다. 기본 북마크로 시작합니다.");
+          return defaults.slice();
+        }
+
+        const customBookmarks = parsed.filter((item) =>
+          item &&
+          typeof item.name === "string" &&
+          typeof item.url === "string" &&
+          typeof item.icon === "string" &&
+          isWebUrl(item.url) &&
+          !isDefaultBookmark(item)
+        );
+        return defaults.concat(customBookmarks);
+      }
+
+      function isDefaultBookmark(bookmark) {
+        if (!bookmark || typeof bookmark.url !== "string" || !isWebUrl(bookmark.url)) return false;
+        const url = new URL(bookmark.url).href;
+        return defaults.some((item) => new URL(item.url).href === url);
+      }
+
+      function save(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (error) {
+          console.error("설정을 브라우저 저장소에 저장하지 못했습니다.", error);
+          showStatus("브라우저 저장소에 저장하지 못했습니다. 저장 공간이나 사이트 설정을 확인하세요.");
+          return false;
+        }
+      }
+
+      function isWebUrl(value) {
+        try {
+          const url = new URL(value);
+          return url.protocol === "http:" || url.protocol === "https:";
+        } catch (error) {
+          if (error instanceof TypeError) return false;
+          throw error;
+        }
+      }
+
+      function persistBookmarks() {
+        save(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+      }
+
+      function renderBookmarks() {
+        grid.replaceChildren();
+        grid.classList.toggle("editing", editing);
+
+        bookmarks.forEach((bookmark, index) => {
+          const isFixed = index < defaults.length;
+          const item = document.createElement("div");
+          item.className = "bookmark-wrap";
+
+          const link = document.createElement("button");
+          link.className = "bookmark";
+          link.type = "button";
+          link.setAttribute("aria-label", bookmark.name + " 열기");
+          const icon = document.createElement("span");
+          icon.className = "bookmark-icon";
+          icon.textContent = bookmark.icon;
+          const name = document.createElement("span");
+          name.className = "bookmark-name";
+          name.textContent = bookmark.name;
+          link.append(icon, name);
+          if (isFixed) {
+            const tag = document.createElement("span");
+            tag.className = "bookmark-tag";
+            tag.textContent = "고정";
+            link.append(tag);
+          }
+          link.addEventListener("click", () => {
+            if (!editing) openBookmark(bookmark.url);
+          });
+
+          const remove = document.createElement("button");
+          remove.className = "delete";
+          remove.type = "button";
+          remove.textContent = "✕";
+          remove.setAttribute("aria-label", bookmark.name + " 삭제");
+          remove.hidden = isFixed;
+          remove.addEventListener("click", () => {
+            if (isFixed) return;
+            bookmarks.splice(index, 1);
+            persistBookmarks();
+            renderBookmarks();
+          });
+
+          item.append(link, remove);
+          grid.append(item);
+        });
+      }
+
+      function openBookmark(url) {
+        if (newtabOption.checked) {
+          window.open(url, "_blank", "noopener,noreferrer");
+          return;
+        }
+
+        window.location.assign(url);
+      }
+
+      function weatherInfo(code) {
+        if (code === 0) return { icon: "☀️", label: "맑음" };
+        if (code === 1) return { icon: "🌤️", label: "대체로 맑음" };
+        if (code === 2) return { icon: "⛅", label: "구름 조금" };
+        if (code === 3) return { icon: "☁️", label: "흐림" };
+        if (code === 45 || code === 48) return { icon: "🌫️", label: "안개" };
+        if (code >= 51 && code <= 57) return { icon: "🌦️", label: "이슬비" };
+        if (code >= 61 && code <= 67) return { icon: "🌧️", label: "비" };
+        if (code >= 71 && code <= 77) return { icon: "🌨️", label: "눈" };
+        if (code >= 80 && code <= 82) return { icon: "🌧️", label: "소나기" };
+        if (code === 85 || code === 86) return { icon: "🌨️", label: "눈 소나기" };
+        if (code >= 95) return { icon: "⛈️", label: "뇌우" };
+        return { icon: "🌡️", label: "날씨 정보" };
+      }
+
+      function setWeatherMessage(icon, reading, description) {
+        document.getElementById("weather-icon").textContent = icon;
+        document.getElementById("weather-reading").textContent = reading;
+        document.getElementById("weather-description").textContent = description;
+      }
+
+      function renderTodaySummary(daily) {
+        document.getElementById("today-range").textContent =
+          Math.round(daily.temperature_2m_max[0]) + "° / " +
+          Math.round(daily.temperature_2m_min[0]) + "°";
+
+        const precipitation = daily.precipitation_probability_max &&
+          daily.precipitation_probability_max[0];
+        const precipitationChip = document.getElementById("precipitation-chip");
+        if (Number.isFinite(precipitation)) {
+          document.getElementById("precipitation-value").textContent =
+            Math.round(precipitation) + "%";
+          precipitationChip.hidden = false;
+        } else {
+          precipitationChip.hidden = true;
+        }
+      }
+
+      function renderHourly(hourly) {
+        hourlyForecast.replaceChildren();
+        const now = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23"
+        }).formatToParts(new Date()).reduce((parts, part) => {
+          if (part.type !== "literal") parts[part.type] = part.value;
+          return parts;
+        }, {});
+        const currentTime = now.year + "-" + now.month + "-" + now.day +
+          "T" + now.hour + ":" + now.minute;
+        const futureHours = hourly.time
+          .map((time, index) => ({ time, index }))
+          .filter((hour) => typeof hour.time === "string" && hour.time > currentTime)
+          .slice(0, 4);
+
+        if (futureHours.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "hourly-empty";
+          empty.textContent = "시간별 예보를 확인할 수 없습니다.";
+          hourlyForecast.append(empty);
+          return;
+        }
+
+        futureHours.forEach(({ time, index }) => {
+          const card = document.createElement("div");
+          card.className = "hourly-item";
+
+          const hour = document.createElement("span");
+          hour.className = "hourly-time";
+          hour.textContent = Number(time.slice(11, 13)) + "시";
+
+          const weather = weatherInfo(hourly.weather_code[index]);
+          const icon = document.createElement("span");
+          icon.className = "hourly-icon";
+          icon.textContent = weather.icon;
+          icon.setAttribute("aria-label", weather.label);
+
+          const temperature = document.createElement("strong");
+          temperature.className = "hourly-temperature";
+          temperature.textContent = Math.round(hourly.temperature_2m[index]) + "°";
+
+          card.append(hour, icon, temperature);
+          hourlyForecast.append(card);
+        });
+      }
+
+      async function loadAirQuality(location) {
+        const chip = document.getElementById("air-quality-chip");
+        chip.hidden = true;
+        const query = new URLSearchParams({
+          latitude: String(location.latitude),
+          longitude: String(location.longitude),
+          current: "pm2_5",
+          timezone: "Asia/Seoul"
+        });
+        const response = await fetch(
+          "https://air-quality-api.open-meteo.com/v1/air-quality?" + query.toString()
+        );
+        if (!response.ok) throw new Error("대기질 서버 응답 오류 (" + response.status + ")");
+        const data = await response.json();
+        const pm25 = data.current && data.current.pm2_5;
+        if (!Number.isFinite(pm25) || pm25 < 0) {
+          throw new Error("대기질 응답 데이터 형식이 올바르지 않습니다.");
+        }
+
+        const label = pm25 <= 15 ? "좋음" : pm25 <= 35 ? "보통" : pm25 <= 75 ? "나쁨" : "매우 나쁨";
+        document.getElementById("air-quality-value").textContent = label;
+        chip.hidden = false;
+      }
+
+      async function loadNetworkLocation() {
+        const response = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+        if (!response.ok) throw new Error("연결 위치 서버 응답 오류 (" + response.status + ")");
+        const data = await response.json();
+        if (
+          !data ||
+          !Number.isFinite(data.latitude) ||
+          !Number.isFinite(data.longitude) ||
+          data.latitude < -90 ||
+          data.latitude > 90 ||
+          data.longitude < -180 ||
+          data.longitude > 180
+        ) {
+          throw new Error("연결 위치 응답 데이터 형식이 올바르지 않습니다.");
+        }
+
+        const label = [data.city, data.region, data.country_name]
+          .filter((part) => typeof part === "string" && part.trim())
+          .map((part) => part.trim())
+          .filter((part, index, parts) => parts.indexOf(part) === index)
+          .join(", ");
+        if (!label) throw new Error("연결 위치 이름을 확인할 수 없습니다.");
+
+        return { latitude: data.latitude, longitude: data.longitude, label };
+      }
+
+      async function loadWeather(location) {
+        setWeatherMessage("⏳", "날씨 확인 중", "날씨 정보 조회 중");
+        const query = new URLSearchParams({
+          latitude: String(location.latitude),
+          longitude: String(location.longitude),
+          current: "temperature_2m,apparent_temperature,weather_code",
+          hourly: "temperature_2m,weather_code",
+          daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+          timezone: "Asia/Seoul",
+          forecast_days: "3"
+        });
+        const response = await fetch("https://api.open-meteo.com/v1/forecast?" + query.toString());
+        if (!response.ok) throw new Error("날씨 서버 응답 오류 (" + response.status + ")");
+        const data = await response.json();
+        if (
+          !data.current ||
+          !data.daily ||
+          !Array.isArray(data.daily.time) ||
+          !Array.isArray(data.daily.weather_code) ||
+          !Array.isArray(data.daily.temperature_2m_min) ||
+          !Array.isArray(data.daily.temperature_2m_max) ||
+          data.daily.time.length < 1 ||
+          data.daily.temperature_2m_min.length < 1 ||
+          data.daily.temperature_2m_max.length < 1 ||
+          !data.hourly ||
+          !Array.isArray(data.hourly.time) ||
+          !Array.isArray(data.hourly.temperature_2m) ||
+          !Array.isArray(data.hourly.weather_code) ||
+          data.hourly.time.length !== data.hourly.temperature_2m.length ||
+          data.hourly.time.length !== data.hourly.weather_code.length
+        ) {
+          throw new Error("날씨 응답 데이터 형식이 올바르지 않습니다.");
+        }
+
+        const currentWeather = weatherInfo(data.current.weather_code);
+        document.getElementById("weather-icon").textContent = currentWeather.icon;
+        document.getElementById("weather-reading").textContent =
+          Math.round(data.current.temperature_2m) + "°";
+        document.getElementById("weather-description").textContent = currentWeather.label;
+        document.getElementById("weather-place").textContent = HOME_LABEL;
+        document.getElementById("weather-location").textContent =
+          "IP 연결 위치 · " + location.label;
+        renderTodaySummary(data.daily);
+        renderHourly(data.hourly);
+        document.getElementById("weather-attribution").hidden = false;
+        loadAirQuality(location).catch((error) => {
+          console.error("미세먼지 정보를 불러오지 못했습니다.", error);
+          document.getElementById("air-quality-chip").hidden = true;
+        });
+      }
+
+      async function refreshWeather() {
+        weatherButton.disabled = true;
+        document.getElementById("weather-location").textContent = "연결 위치 확인 중";
+        let location = DEFAULT_LOCATION;
+        let locationLookupFailed = false;
+        try {
+          try {
+            location = await loadNetworkLocation();
+            document.getElementById("weather-location").textContent =
+              "IP 연결 위치 · " + location.label;
+          } catch (error) {
+            console.error("네트워크 연결 위치를 확인하지 못했습니다.", error);
+            locationLookupFailed = true;
+            document.getElementById("weather-location").textContent =
+              "기본 위치 · " + DEFAULT_LOCATION.label;
+          }
+
+          try {
+            await loadWeather(location);
+            showStatus(locationLookupFailed
+              ? "연결 위치를 확인하지 못해 기본 위치의 날씨를 표시합니다."
+              : "");
+          } catch (error) {
+            console.error("우리집 날씨 정보를 불러오지 못했습니다.", error);
+            setWeatherMessage("⚠️", "날씨 오류", "날씨 정보를 불러오지 못했습니다.");
+            showStatus(locationLookupFailed
+              ? "연결 위치와 날씨를 확인하지 못했습니다. 인터넷 연결을 확인하세요."
+              : "우리집 날씨 정보를 불러오지 못했습니다. 인터넷 연결을 확인하세요.");
+          }
+        } finally {
+          weatherButton.disabled = false;
+        }
+      }
+
+      function syncFullscreenUI() {
+        const isFullscreen = Boolean(document.fullscreenElement);
+        document.body.classList.toggle("clock-fullscreen", isFullscreen);
+        fullscreenOption.checked = isFullscreen;
+        document.getElementById("clock").setAttribute(
+          "aria-label",
+          isFullscreen ? "전체화면 해제" : "현재 시간"
+        );
+      }
+
+      function exitFullscreen() {
+        if (!document.fullscreenElement || !document.exitFullscreen) return;
+        try {
+          const result = document.exitFullscreen();
+          if (result && typeof result.catch === "function") {
+            result.catch((error) => {
+              console.error("전체화면을 해제하지 못했습니다.", error);
+              showStatus("전체화면을 해제하지 못했습니다.");
+              syncFullscreenUI();
+            });
+          }
+        } catch (error) {
+          console.error("전체화면을 해제하지 못했습니다.", error);
+          showStatus("전체화면을 해제하지 못했습니다.");
+          syncFullscreenUI();
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("clock").textContent = now.toLocaleTimeString("ko-KR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+        document.getElementById("date").textContent = now.toLocaleDateString("ko-KR", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long"
+        });
+      }
+
+      function normalizeUrl(value) {
+        const input = value.trim();
+        const normalized = /^https?:\/\//i.test(input) ? input : "https://" + input;
+        if (!isWebUrl(normalized)) throw new TypeError("http 또는 https URL만 사용할 수 있습니다.");
+        return new URL(normalized).href;
+      }
+
+      newtabOption.checked = localStorage.getItem(NEWTAB_KEY) !== "false";
+      if (localStorage.getItem(BOOKMARKS_KEY) !== null) persistBookmarks();
+      weatherButton.addEventListener("click", refreshWeather);
+      refreshWeather();
+      fullscreenOption.addEventListener("change", () => {
+        if (!fullscreenOption.checked) {
+          exitFullscreen();
+          return;
+        }
+
+        if (!document.documentElement.requestFullscreen) {
+          showStatus("이 브라우저에서는 전체화면 전환을 지원하지 않습니다.");
+          syncFullscreenUI();
+          return;
+        }
+        try {
+          const result = document.documentElement.requestFullscreen();
+          if (result && typeof result.catch === "function") {
+            result.catch((error) => {
+              console.error("전체화면 전환이 거부되었습니다.", error);
+              showStatus("브라우저에서 전체화면 전환을 허용하지 않았습니다.");
+              syncFullscreenUI();
+            });
+          }
+        } catch (error) {
+          console.error("전체화면 전환을 요청하지 못했습니다.", error);
+          showStatus("전체화면 전환을 시작하지 못했습니다.");
+          syncFullscreenUI();
+        }
+      });
+      document.addEventListener("fullscreenchange", syncFullscreenUI);
+      document.getElementById("clock").addEventListener("click", () => {
+        if (!document.fullscreenElement) return;
+        fullscreenOption.checked = false;
+        exitFullscreen();
+      });
+      newtabOption.addEventListener("change", () => {
+        save(NEWTAB_KEY, String(newtabOption.checked));
+      });
+
+      document.getElementById("edit-button").addEventListener("click", (event) => {
+        editing = !editing;
+        event.currentTarget.setAttribute("aria-pressed", String(editing));
+        event.currentTarget.textContent = editing ? "완료" : "편집";
+        renderBookmarks();
+      });
+
+      document.getElementById("add-button").addEventListener("click", () => {
+        form.reset();
+        dialog.showModal();
+        document.getElementById("bookmark-name").focus();
+      });
+      document.getElementById("cancel-button").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.getElementById("bookmark-name").value.trim();
+        const icon = document.getElementById("bookmark-icon").value.trim() || "🔗";
+        let url;
+        try {
+          url = normalizeUrl(document.getElementById("bookmark-url").value);
+        } catch (error) {
+          showStatus(error.message);
+          document.getElementById("bookmark-url").focus();
+          return;
+        }
+
+        if (!name) {
+          document.getElementById("bookmark-name").focus();
+          return;
+        }
+        bookmarks.push({ name, url, icon });
+        persistBookmarks();
+        renderBookmarks();
+        showStatus("");
+        dialog.close();
+      });
+
+      renderBookmarks();
+      updateClock();
+      syncFullscreenUI();
+      window.setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
