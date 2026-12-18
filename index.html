@@ -378,7 +378,24 @@
       line-height: 1;
     }
 
-    .bookmark-name { color: #e2e8f0; font-size: 1.06rem; font-weight: 700; }
+    .bookmark-image {
+      display: block;
+      width: 68%;
+      height: 68%;
+      object-fit: contain;
+    }
+
+    .bookmark-name {
+      display: -webkit-box;
+      min-width: 0;
+      overflow: hidden;
+      color: #e2e8f0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
 
     .bookmark-tag {
       margin-left: auto;
@@ -392,34 +409,79 @@
       letter-spacing: .06em;
     }
 
-    .delete {
+    .bookmark-actions {
       display: none;
       position: absolute;
       z-index: 1;
       top: 50%;
-      right: 10px;
-      width: 38px;
-      height: 38px;
+      right: 6px;
+      flex-direction: row;
+      align-items: center;
+      gap: 3px;
+      transform: translateY(-50%);
+    }
+
+    .bookmark-actions button {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      background: #3b1215;
+      color: #fecaca;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bookmark-actions .bookmark-move {
+      border-color: #3b4656;
+      background: #171e27;
+      color: #e2e8f0;
+    }
+
+    .bookmark-actions .bookmark-move:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    .delete {
+      display: none;
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 17px;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      padding: 0;
       border: 1px solid #ef4444;
       border-radius: 50%;
       background: #3b1215;
       color: #fecaca;
-      font-size: 1.1rem;
+      font-size: .95rem;
       font-weight: 700;
       cursor: pointer;
       transform: translateY(-50%);
     }
 
-    .editing .delete:not([hidden]) { display: block; }
+    .editing .delete:not([hidden]) { display: grid; }
+    .editing .bookmark-actions { display: flex; }
+    .editing .bookmark { padding-right: 106px; }
+    .editing .bookmark-tag { display: none; }
 
     dialog {
       width: min(440px, calc(100vw - 32px));
+      max-height: calc(100dvh - 24px);
       padding: 22px;
       border: 1px solid #2b3544;
       border-radius: 18px;
       background: #0f1318;
       color: #e2e8f0;
       box-shadow: 0 20px 60px #000c;
+      overflow-y: auto;
     }
 
     dialog::backdrop { background: #000b; }
@@ -435,6 +497,43 @@
       background: #06080b;
       color: #e2e8f0;
       user-select: text;
+    }
+
+    .field select {
+      width: 100%;
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 1px solid #2b3544;
+      border-radius: 10px;
+      background: #06080b;
+      color: #e2e8f0;
+    }
+
+    .icon-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-input-row select { flex: 1; min-width: 0; }
+
+    .icon-preview {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      place-items: center;
+      border: 1px solid #2b3544;
+      border-radius: 12px;
+      background: #171e27;
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .field-hint {
+      color: #94a3b8;
+      font-size: .78rem;
+      line-height: 1.4;
     }
 
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
@@ -511,6 +610,8 @@
     }
 
     @media (max-height: 540px) and (orientation: landscape) {
+      body { overflow: hidden; }
+
       .app {
         width: 100%;
         max-width: none;
@@ -525,46 +626,73 @@
         gap: 12px;
       }
 
-      .launcher-panel { gap: 8px; }
-      .launcher-heading { min-height: 24px; }
-      .controls { gap: 6px; }
-      .option, .action, .save-button { min-height: 42px; }
-      .option { padding: 6px 8px; }
-      .option span { font-size: .78rem; }
-      .action, .save-button { padding: 0 8px; font-size: .82rem; }
-      .grid {
-        flex: 1;
-        grid-auto-rows: minmax(56px, 1fr);
-        gap: 6px;
+      .launcher-panel {
+        width: clamp(280px, 43%, 520px);
+        flex-basis: clamp(280px, 43%, 520px);
+        min-height: 0;
+        gap: 7px;
       }
-      .bookmark-wrap, .bookmark { height: 100%; }
-      .bookmark { min-height: 56px; padding: 6px 10px; gap: 10px; }
-      .bookmark-icon { width: 40px; height: 40px; flex-basis: 40px; font-size: 1.4rem; }
-      .bookmark-name { font-size: .95rem; }
-      .status { font-size: .76rem; }
+      .launcher-heading { min-height: 28px; }
+      .launcher-heading h1 { font-size: 1rem; }
+      .launcher-heading span { font-size: .85rem; }
+      .controls { flex: 0 0 auto; gap: 7px; }
+      .option, .action, .save-button { min-height: 48px; }
+      .option { padding: 7px 9px; }
+      .option span { font-size: .92rem; }
+      .option input { width: 24px; height: 24px; flex-basis: 24px; }
+      .action, .save-button { padding: 0 8px; font-size: .96rem; }
+      .grid {
+        flex: 1 1 0;
+        min-height: 0;
+        align-content: start;
+        grid-auto-rows: max-content;
+        gap: 6px;
+        padding: 2px 4px 4px 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-color: #536173 #0b0e12;
+        scrollbar-width: thin;
+      }
+      .grid::-webkit-scrollbar { width: 8px; }
+      .grid::-webkit-scrollbar-track { background: #0b0e12; }
+      .grid::-webkit-scrollbar-thumb { border-radius: 999px; background: #536173; }
+      .bookmark { min-height: 62px; padding: 6px 10px; gap: 8px; }
+      .bookmark-icon { width: 40px; height: 40px; flex-basis: 40px; font-size: 1.5rem; }
+      .bookmark-name { font-size: 1.03rem; line-height: 1.2; }
+      .bookmark-tag { font-size: .78rem; }
+      .bookmark-actions button { width: 44px; height: 44px; flex-basis: 44px; }
+      .editing .bookmark { padding-right: 106px; }
+      .status { font-size: .84rem; }
 
-      .info-panel { gap: 8px; padding: 12px 16px; }
-      .clock { font-size: clamp(3.75rem, min(8vw, 20dvh), 8rem); }
-      .date { margin-top: 6px; font-size: clamp(.85rem, 1.4vw, 1rem); }
-      .weather-section { gap: 6px; }
-      .weather-current { min-height: 52px; padding: 6px 8px; gap: 10px; }
-      .weather-icon { font-size: 1.8rem; }
+      .info-panel {
+        height: 100%;
+        min-height: 0;
+        gap: clamp(5px, 1.3dvh, 8px);
+        padding: 8px;
+      }
+      .clock { font-size: clamp(3.75rem, min(8vw, 22dvh), 8rem); }
+      .date { margin-top: 5px; font-size: clamp(.9rem, 1.4vw, 1.05rem); }
+      .weather-section { gap: 5px; }
+      .weather-current { min-height: 52px; padding: 4px 8px; gap: 10px; }
+      .weather-icon { font-size: 2rem; }
       .weather-copy { column-gap: 8px; }
-      .weather-reading { font-size: 1.8rem; }
-      .weather-place { font-size: .8rem; }
-      .weather-description { font-size: .82rem; }
+      .weather-reading { font-size: 2rem; }
+      .weather-place { font-size: .92rem; }
+      .weather-description { font-size: .94rem; }
+      .weather-location { font-size: .8rem; }
       .weather-chips { gap: 5px; }
-      .weather-chip { min-height: 32px; }
-      .chip-label { font-size: .7rem; }
-      .chip-value { font-size: .84rem; }
-      .hourly-section { gap: 5px; }
-      .hourly-heading { font-size: .8rem; }
+      .weather-chip { min-height: 38px; gap: 2px; }
+      .chip-label { font-size: .8rem; }
+      .chip-value { font-size: .98rem; }
+      .hourly-section { gap: 4px; }
+      .hourly-heading { font-size: .96rem; }
       .hourly-forecast { gap: 5px; }
-      .hourly-item { min-height: 54px; gap: 2px; }
-      .hourly-time { font-size: .8rem; }
-      .hourly-icon { font-size: 1.2rem; }
-      .hourly-temperature { font-size: .95rem; }
-      .weather-attribution { font-size: .64rem; }
+      .hourly-item { min-height: 64px; gap: 3px; }
+      .hourly-time { font-size: .92rem; }
+      .hourly-icon { font-size: 1.55rem; }
+      .hourly-temperature { font-size: 1.02rem; }
+      .weather-attribution { font-size: .72rem; }
     }
 
     @media (max-width: 850px) and (orientation: portrait), (max-width: 520px) and (orientation: landscape) {
@@ -676,8 +804,51 @@
       <label class="field">URL
         <input id="bookmark-url" name="url" type="text" inputmode="url" maxlength="2048" required autocomplete="url" placeholder="https://example.com">
       </label>
-      <label class="field">아이콘 (이모지)
-        <input id="bookmark-icon" name="icon" type="text" maxlength="8" value="🔗" autocomplete="off">
+      <label class="field">아이콘 선택
+        <span class="icon-input-row">
+          <select id="bookmark-icon-preset">
+            <option value="🔗" selected>🔗 링크</option>
+            <optgroup label="앱·미디어">
+              <option value="📺">📺 영상</option>
+              <option value="🎵">🎵 음악</option>
+              <option value="🎧">🎧 오디오</option>
+              <option value="📻">📻 라디오</option>
+              <option value="▶️">▶️ 재생</option>
+              <option value="🌐">🌐 웹사이트</option>
+            </optgroup>
+            <optgroup label="차량·장소">
+              <option value="🚗">🚗 차량</option>
+              <option value="🧭">🧭 길찾기</option>
+              <option value="🗺️">🗺️ 지도</option>
+              <option value="⛽">⛽ 주유</option>
+              <option value="🅿️">🅿️ 주차</option>
+              <option value="🏠">🏠 집</option>
+            </optgroup>
+            <optgroup label="생활·도구">
+              <option value="⭐">⭐ 즐겨찾기</option>
+              <option value="☀️">☀️ 날씨</option>
+              <option value="📞">📞 전화</option>
+              <option value="💬">💬 메시지</option>
+              <option value="📰">📰 뉴스</option>
+              <option value="⚙️">⚙️ 설정</option>
+            </optgroup>
+            <optgroup label="문자 기호">
+              <option value="★">★ 별</option>
+              <option value="◆">◆ 마름모</option>
+              <option value="●">● 원</option>
+              <option value="■">■ 사각형</option>
+              <option value="▲">▲ 위쪽</option>
+              <option value="▶">▶ 오른쪽</option>
+              <option value="➜">➜ 화살표</option>
+              <option value="⌂">⌂ 집 기호</option>
+              <option value="☎">☎ 전화 기호</option>
+              <option value="✉">✉ 편지 기호</option>
+            </optgroup>
+          </select>
+          <span class="icon-preview" id="bookmark-icon-preview" role="img" aria-label="아이콘 미리보기">🔗</span>
+        </span>
+        <input id="bookmark-icon" name="icon" type="hidden" value="🔗">
+        <span class="field-hint">이모지와 기호는 기기 글꼴로 표시되어 모양이나 색이 다를 수 있습니다.</span>
       </label>
       <div class="modal-actions">
         <button class="action" id="cancel-button" type="button">취소</button>
@@ -691,6 +862,8 @@
       "use strict";
 
       const BOOKMARKS_KEY = "car_launcher_bookmarks_v1";
+      const BOOKMARK_ORDER_KEY = "car_launcher_bookmark_order_v1";
+      const BOOKMARK_ORDER_VERSION = "youtube-youtube-music-radio";
       const NEWTAB_KEY = "car_launcher_newtab_opt_v1";
       const HOME_LABEL = "우리집";
       const DEFAULT_LOCATION = Object.freeze({
@@ -699,8 +872,18 @@
         label: "인천시 서해구 가좌4동"
       });
       const defaults = [
-        { name: "유튜브", url: "https://www.youtube.com", icon: "📺" },
-        { name: "유튜브 뮤직", url: "https://music.youtube.com", icon: "🎵" },
+        {
+          name: "유튜브",
+          url: "https://www.youtube.com",
+          icon: "▶️",
+          iconImage: "https://www.youtube.com/favicon.ico"
+        },
+        {
+          name: "유튜브 뮤직",
+          url: "https://music.youtube.com",
+          icon: "🎵",
+          iconImage: "https://music.youtube.com/favicon.ico"
+        },
         { name: "라디오", url: "https://radio.bsod.kr/", icon: "📻" }
       ];
 
@@ -708,6 +891,9 @@
       const status = document.getElementById("status");
       const dialog = document.getElementById("bookmark-dialog");
       const form = document.getElementById("bookmark-form");
+      const iconPreset = document.getElementById("bookmark-icon-preset");
+      const iconInput = document.getElementById("bookmark-icon");
+      const iconPreview = document.getElementById("bookmark-icon-preview");
       const fullscreenOption = document.getElementById("fullscreen-option");
       const newtabOption = document.getElementById("newtab-option");
       const weatherButton = document.getElementById("weather-button");
@@ -717,6 +903,12 @@
 
       function showStatus(message) {
         status.textContent = message;
+      }
+
+      function updateIconPreview() {
+        const icon = iconInput.value.trim() || "🔗";
+        iconPreview.textContent = icon;
+        iconPreview.setAttribute("aria-label", "아이콘 미리보기: " + icon);
       }
 
       function readBookmarks() {
@@ -738,21 +930,43 @@
           return defaults.slice();
         }
 
-        const customBookmarks = parsed.filter((item) =>
+        const savedBookmarks = parsed.filter((item) =>
           item &&
           typeof item.name === "string" &&
           typeof item.url === "string" &&
           typeof item.icon === "string" &&
-          isWebUrl(item.url) &&
-          !isDefaultBookmark(item)
+          isWebUrl(item.url)
         );
-        return defaults.concat(customBookmarks);
+        const orderedBookmarks = [];
+        const seenDefaults = new Set();
+        savedBookmarks.forEach((item) => {
+          const fixed = findDefaultBookmark(item);
+          if (!fixed) {
+            orderedBookmarks.push(item);
+            return;
+          }
+
+          const url = new URL(fixed.url).href;
+          if (seenDefaults.has(url)) return;
+          seenDefaults.add(url);
+          orderedBookmarks.push(fixed);
+        });
+        const missingDefaults = defaults.filter((item) =>
+          !orderedBookmarks.some((bookmark) => isDefaultBookmark(bookmark, item))
+        );
+
+        return missingDefaults.concat(orderedBookmarks);
       }
 
-      function isDefaultBookmark(bookmark) {
-        if (!bookmark || typeof bookmark.url !== "string" || !isWebUrl(bookmark.url)) return false;
+      function findDefaultBookmark(bookmark) {
+        if (!bookmark || typeof bookmark.url !== "string" || !isWebUrl(bookmark.url)) return null;
         const url = new URL(bookmark.url).href;
-        return defaults.some((item) => new URL(item.url).href === url);
+        return defaults.find((item) => new URL(item.url).href === url) || null;
+      }
+
+      function isDefaultBookmark(bookmark, defaultBookmark) {
+        const fixed = defaultBookmark || findDefaultBookmark(bookmark);
+        return Boolean(fixed && bookmark && new URL(bookmark.url).href === new URL(fixed.url).href);
       }
 
       function save(key, value) {
@@ -777,15 +991,16 @@
       }
 
       function persistBookmarks() {
-        save(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+        return save(BOOKMARKS_KEY, JSON.stringify(bookmarks));
       }
 
       function renderBookmarks() {
+        const scrollTop = grid.scrollTop;
         grid.replaceChildren();
         grid.classList.toggle("editing", editing);
 
         bookmarks.forEach((bookmark, index) => {
-          const isFixed = index < defaults.length;
+          const isFixed = isDefaultBookmark(bookmark);
           const item = document.createElement("div");
           item.className = "bookmark-wrap";
 
@@ -795,7 +1010,18 @@
           link.setAttribute("aria-label", bookmark.name + " 열기");
           const icon = document.createElement("span");
           icon.className = "bookmark-icon";
-          icon.textContent = bookmark.icon;
+          if (isFixed && bookmark.iconImage) {
+            const image = document.createElement("img");
+            image.className = "bookmark-image";
+            image.alt = "";
+            image.src = bookmark.iconImage;
+            image.addEventListener("error", () => {
+              icon.textContent = bookmark.icon;
+            }, { once: true });
+            icon.append(image);
+          } else {
+            icon.textContent = bookmark.icon;
+          }
           const name = document.createElement("span");
           name.className = "bookmark-name";
           name.textContent = bookmark.name;
@@ -823,9 +1049,44 @@
             renderBookmarks();
           });
 
-          item.append(link, remove);
+          const moveUp = document.createElement("button");
+          moveUp.className = "bookmark-move";
+          moveUp.type = "button";
+          moveUp.textContent = "▲";
+          moveUp.setAttribute("aria-label", bookmark.name + " 위로 이동");
+          moveUp.disabled = index === 0;
+          moveUp.addEventListener("click", () => moveBookmark(index, -1));
+
+          const moveDown = document.createElement("button");
+          moveDown.className = "bookmark-move";
+          moveDown.type = "button";
+          moveDown.textContent = "▼";
+          moveDown.setAttribute("aria-label", bookmark.name + " 아래로 이동");
+          moveDown.disabled = index === bookmarks.length - 1;
+          moveDown.addEventListener("click", () => moveBookmark(index, 1));
+
+          const actions = document.createElement("div");
+          actions.className = "bookmark-actions";
+          actions.append(moveUp, moveDown);
+          item.append(link, actions, remove);
           grid.append(item);
         });
+        grid.scrollTop = scrollTop;
+      }
+
+      function moveBookmark(index, offset) {
+        const targetIndex = index + offset;
+        if (targetIndex < 0 || targetIndex >= bookmarks.length) return;
+
+        [bookmarks[index], bookmarks[targetIndex]] =
+          [bookmarks[targetIndex], bookmarks[index]];
+        persistBookmarks();
+        renderBookmarks();
+
+        const moveButtons = grid.children[targetIndex].querySelectorAll(".bookmark-move");
+        const preferredButton = moveButtons[offset < 0 ? 0 : 1];
+        const fallbackButton = moveButtons[offset < 0 ? 1 : 0];
+        (preferredButton.disabled ? fallbackButton : preferredButton).focus();
       }
 
       function openBookmark(url) {
@@ -1047,9 +1308,7 @@
 
           try {
             await loadWeather(location);
-            showStatus(locationLookupFailed
-              ? "연결 위치를 확인하지 못해 기본 위치의 날씨를 표시합니다."
-              : "");
+            showStatus("");
           } catch (error) {
             console.error("우리집 날씨 정보를 불러오지 못했습니다.", error);
             setWeatherMessage("⚠️", "날씨 오류", "날씨 정보를 불러오지 못했습니다.");
@@ -1113,7 +1372,17 @@
       }
 
       newtabOption.checked = localStorage.getItem(NEWTAB_KEY) !== "false";
-      if (localStorage.getItem(BOOKMARKS_KEY) !== null) persistBookmarks();
+      const hasSavedBookmarks = localStorage.getItem(BOOKMARKS_KEY) !== null;
+      if (localStorage.getItem(BOOKMARK_ORDER_KEY) !== BOOKMARK_ORDER_VERSION) {
+        let orderSaved = true;
+        if (hasSavedBookmarks) {
+          bookmarks = defaults.concat(bookmarks.filter((bookmark) => !findDefaultBookmark(bookmark)));
+          orderSaved = persistBookmarks();
+        }
+        if (orderSaved) save(BOOKMARK_ORDER_KEY, BOOKMARK_ORDER_VERSION);
+      } else if (hasSavedBookmarks) {
+        persistBookmarks();
+      }
       weatherButton.addEventListener("click", refreshWeather);
       refreshWeather();
       fullscreenOption.addEventListener("change", () => {
@@ -1161,8 +1430,13 @@
 
       document.getElementById("add-button").addEventListener("click", () => {
         form.reset();
+        updateIconPreview();
         dialog.showModal();
         document.getElementById("bookmark-name").focus();
+      });
+      iconPreset.addEventListener("change", () => {
+        iconInput.value = iconPreset.value;
+        updateIconPreview();
       });
       document.getElementById("cancel-button").addEventListener("click", () => dialog.close());
       dialog.addEventListener("click", (event) => {
